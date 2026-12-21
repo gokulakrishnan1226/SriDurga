@@ -28,12 +28,22 @@ router.post(
       throw new AppError(400, "VALIDATION_ERROR", parsed.error.issues[0].message, parsed.error.issues);
     }
     const { name, email, phone, password } = parsed.data;
+
+    console.log("DATABASE DIAGNOSTICS:", {
+      mongooseReadyState: mongoose.connection.readyState,
+      userReadyState: User.db.readyState,
+      sameConnection: User.db === mongoose.connection,
+      databaseName: User.db.name,
+      modelName: User.modelName
+    });
+
     const existing = await User.findOne({ email });
     if (existing) {
       throw new AppError(409, "DUPLICATE_EMAIL", "An account with this email already exists.");
     }
     const passwordHash = await bcrypt.hash(password, 10);
     // Role is ALWAYS forced to 'customer' on public registration
+
     const user = await User.create({ name, email, phone, passwordHash, role: "customer", createdBy: null });
     const token = signAuthToken(user);
     setAuthCookie(res, token);
@@ -55,7 +65,7 @@ router.post(
       database: User.db.name,
       model: User.modelName
     });
-    
+
     const user = await User.findOne({ email }).select("+passwordHash");
     if (!user) {
       throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password.");

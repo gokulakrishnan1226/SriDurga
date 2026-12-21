@@ -11,6 +11,7 @@ import medicineRoutes from "./routes/medicineRoutes.js";
 import inventoryRoutes from "./routes/inventoryRoutes.js";
 import prescriptionRoutes from "./routes/prescriptionRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import mongoose from "mongoose";
 
 export function createApp() {
   const app = express();
@@ -35,7 +36,13 @@ export function createApp() {
       next(error);
     }
   });
-
+  console.log("MONGOOSE CONNECTION:", {
+    readyState: mongoose.connection.readyState,
+    database: mongoose.connection.name
+  });
+  console.log("DATABASE CONNECTION:", {
+    readyState: connectDB ? "connected" : "unknown"
+  });
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", mode: "mongodb-mongoose-phase3" });
   });
