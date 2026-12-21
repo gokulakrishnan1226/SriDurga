@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { connectDB } from "./config/db.js";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { env } from "./config/env.js";
@@ -23,6 +24,17 @@ export function createApp() {
   );
   app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
+
+  app.use(async (req, res, next) => {
+    try {
+      await connectDB();
+      console.log("MongoDB connected successfully");
+      next();
+    } catch (error) {
+      console.error("MongoDB connection failed:", error);
+      next(error);
+    }
+  });
 
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", mode: "mongodb-mongoose-phase3" });

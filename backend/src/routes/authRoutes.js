@@ -1,4 +1,5 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { User } from "../models/User.js";
@@ -48,6 +49,13 @@ router.post(
       throw new AppError(400, "VALIDATION_ERROR", parsed.error.issues[0].message);
     }
     const { email, password } = parsed.data;
+
+    console.log("Login DB diagnostics:", {
+      mongooseState: User.db.readyState,
+      database: User.db.name,
+      model: User.modelName
+    });
+    
     const user = await User.findOne({ email }).select("+passwordHash");
     if (!user) {
       throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password.");
